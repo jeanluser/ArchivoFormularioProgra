@@ -8,6 +8,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -39,6 +40,9 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
     private ComponenteVisual componenteSeleccionado;
     private int contadorNombres = 1;
 
+    private JTextArea areaCodigo;
+    private int contadorCodigo = 1;
+
     public VentanaPrincipal() {
         gestor = new GestorFormulario();
 
@@ -58,9 +62,24 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 
         add(panelPaleta, BorderLayout.WEST);
         add(scrollDiseno, BorderLayout.CENTER);
-        add(panelPropiedades, BorderLayout.EAST);
+        JPanel panelDerecho = new JPanel(new BorderLayout());
+        panelDerecho.add(panelPropiedades, BorderLayout.NORTH);
+        panelDerecho.add(crearPanelCodigo(), BorderLayout.CENTER);
+        add(panelDerecho, BorderLayout.EAST);
 
         setVisible(true);
+    }
+    
+    private JPanel crearPanelCodigo() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBorder(BorderFactory.createTitledBorder("Codigo generado"));
+
+    areaCodigo = new JTextArea();
+    areaCodigo.setEditable(false);
+    areaCodigo.setFont(new Font("Monospaced", Font.PLAIN, 12));
+
+    panel.add(new JScrollPane(areaCodigo), BorderLayout.CENTER);
+    return panel;
     }
 
     private void crearMenu() {
