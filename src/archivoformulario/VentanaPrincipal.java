@@ -18,12 +18,15 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.Font;
+
 /**
  * Ventana principal del mini diseñador de formularios. Contiene:
  *  - Un menu de Archivo (nuevo, guardar, abrir, generar codigo, generar reporte).
  *  - La paleta de componentes (PanelPaleta) a la izquierda.
  *  - El lienzo de diseño (PanelDiseno) al centro.
  *  - El panel de propiedades a la derecha, para editar el componente seleccionado.
+ *  - El panel de "Codigo generado", que se mantiene sincronizado con el
+ *    estado real del formulario (se redibuja completo en cada cambio).
  */
 public class VentanaPrincipal extends JFrame implements ActionListener {
 
@@ -34,16 +37,15 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 
     private JLabel lblTipoActual;
     private JTextField txtNombreComp;
-    private JTextField txtX,txtY,txtAncho,txtAlto,txtExtra,txtAsociado;
-    private JButton btnActualizar,btnEliminar;
+    private JTextField txtX, txtY, txtAncho, txtAlto, txtExtra, txtAsociado;
+    private JButton btnActualizar, btnEliminar;
 
-    private JMenuItem itemNuevo,itemGuardar,itemAbrir,itemGenerarCodigo,itemGenerarReporte,itemSalir;
-    
+    private JMenuItem itemNuevo, itemGuardar, itemAbrir, itemGenerarCodigo, itemGenerarReporte, itemSalir;
+
     private ComponenteVisual componenteSeleccionado;
     private int contadorNombres = 1;
 
     private JTextArea areaCodigo;
-    private int contadorCodigo = 1;
 
     public VentanaPrincipal() {
         gestor = new GestorFormulario();
@@ -68,24 +70,39 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         panelDerecho.add(panelPropiedades, BorderLayout.NORTH);
         panelDerecho.add(crearPanelCodigo(), BorderLayout.CENTER);
         add(panelDerecho, BorderLayout.EAST);
-        
+
         lblEstado = new JLabel("Listo.");
         lblEstado.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         add(lblEstado, BorderLayout.SOUTH);
 
+        // Deja el panel de codigo mostrando el esqueleto del formulario
+        // vacio desde el arranque.
+        actualizarAreaCodigo();
+
         setVisible(true);
     }
-    
+
     private JPanel crearPanelCodigo() {
-    JPanel panel = new JPanel(new BorderLayout());
-    panel.setBorder(BorderFactory.createTitledBorder("Codigo generado"));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder("Codigo generado"));
 
-    areaCodigo = new JTextArea();
-    areaCodigo.setEditable(false);
-    areaCodigo.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        areaCodigo = new JTextArea();
+        areaCodigo.setEditable(false);
+        areaCodigo.setFont(new Font("Monospaced", Font.PLAIN, 12));
 
-    panel.add(new JScrollPane(areaCodigo), BorderLayout.CENTER);
-    return panel;
+        panel.add(new JScrollPane(areaCodigo), BorderLayout.CENTER);
+        return panel;
+    }
+
+    /**
+     * Redibuja TODO el contenido del panel "Codigo generado" a partir del
+     * estado actual del formulario (gestor.generarCodigoJava()).
+     * Se llama despues de cualquier cambio estructural: agregar, editar,
+     * eliminar, abrir o crear un formulario nuevo. Asi el panel nunca queda
+     * desincronizado ni con "codigo fantasma" de componentes ya eliminados.
+     */
+    private void actualizarAreaCodigo() {
+        areaCodigo.setText(gestor.generarCodigoJava());
     }
 
     private void crearMenu() {
@@ -210,10 +227,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         }
         panelDiseno.agregarComponenteVisual(nuevo);
 
-        String variable = "comp" + contadorCodigo;
-        contadorCodigo++;
-        areaCodigo.append(nuevo.generarCodigoJava(variable));
-        areaCodigo.append("\n");
+        actualizarAreaCodigo();
     }
 
     /**
@@ -251,9 +265,9 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         } else if (origen == itemAbrir) {
             manejarAbrirFormulario();
         } else if (origen == itemGenerarCodigo) {
-         generarConHilo(true);
+            generarConHilo(true);
         } else if (origen == itemGenerarReporte) {
-        generarConHilo(false);
+            generarConHilo(false);
         } else if (origen == itemSalir) {
             System.exit(0);
         } else if (origen == btnActualizar) {
@@ -269,6 +283,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
             gestor.nuevoFormulario(nombre.trim(), 700, 450);
             panelDiseno.reconstruirVista(gestor.getFormulario());
             limpiarSeleccion();
+            actualizarAreaCodigo();
         }
     }
 
@@ -290,6 +305,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
             } else {
                 panelDiseno.reconstruirVista(gestor.getFormulario());
                 limpiarSeleccion();
+                actualizarAreaCodigo();
             }
         }
     }
@@ -340,6 +356,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
             componenteSeleccionado.setExtra(extra);
 
             panelDiseno.reconstruirVista(gestor.getFormulario());
+            actualizarAreaCodigo();
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Posicion X, Y, ancho y alto deben ser numeros enteros.",
                     "Error", JOptionPane.ERROR_MESSAGE);
@@ -354,50 +371,51 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         gestor.eliminarComponente(componenteSeleccionado);
         panelDiseno.reconstruirVista(gestor.getFormulario());
         limpiarSeleccion();
+        actualizarAreaCodigo();
     }
 
     private void generarConHilo(final boolean esCodigo) {
-    itemGenerarCodigo.setEnabled(false);
-    itemGenerarReporte.setEnabled(false);
+        itemGenerarCodigo.setEnabled(false);
+        itemGenerarReporte.setEnabled(false);
 
-    Thread hilo = new Thread(new Runnable() {
-        @Override
-        public void run() {
-            String[] pasos = {
-                "Analizando componentes...",
-                "Ordenando estructura...",
-                esCodigo ? "Generando codigo Java..." : "Generando reporte..."
-            };
+        Thread hilo = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String[] pasos = {
+                        "Analizando componentes...",
+                        "Ordenando estructura...",
+                        esCodigo ? "Generando codigo Java..." : "Generando reporte..."
+                };
 
-            for (final String paso : pasos) {
+                for (final String paso : pasos) {
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            lblEstado.setText(paso);
+                        }
+                    });
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException ex) {
+                        System.out.println("Proceso interrumpido");
+                    }
+                }
+
+                final String resultado = esCodigo ? gestor.generarCodigoJava() : gestor.generarReporte();
+
                 SwingUtilities.invokeLater(new Runnable() {
                     @Override
                     public void run() {
-                        lblEstado.setText(paso);
+                        lblEstado.setText("Listo.");
+                        itemGenerarCodigo.setEnabled(true);
+                        itemGenerarReporte.setEnabled(true);
+                        new VentanaCodigoGenerado(resultado, gestor, esCodigo);
                     }
                 });
-                try {
-                    Thread.sleep(500);
-                } catch (InterruptedException ex) {
-                    System.out.println("Proceso interrumpido");
-                }
             }
-
-            final String resultado = esCodigo ? gestor.generarCodigoJava() : gestor.generarReporte();
-
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    lblEstado.setText("Listo.");
-                    itemGenerarCodigo.setEnabled(true);
-                    itemGenerarReporte.setEnabled(true);
-                    new VentanaCodigoGenerado(resultado, gestor, esCodigo);
-                }
-            });
-        }
-    });
-    hilo.start();
-}
+        });
+        hilo.start();
+    }
 
     private void limpiarSeleccion() {
         componenteSeleccionado = null;
