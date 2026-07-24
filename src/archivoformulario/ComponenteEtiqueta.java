@@ -1,9 +1,7 @@
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 
-/**
- * Componente visual de tipo etiqueta (JLabel).
- */
+
 public class ComponenteEtiqueta extends ComponenteVisual {
 
     private String texto;

@@ -1,8 +1,6 @@
 import javax.swing.*;
 
-/**
- * Componente visual de tipo botón (JButton).
- */
+
 public class ComponenteBoton extends ComponenteVisual {
 
     private String texto;

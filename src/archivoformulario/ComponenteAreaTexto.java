@@ -1,8 +1,6 @@
 import javax.swing.*;
 
-/**
- * Componente visual de tipo área de texto (JTextArea dentro de un JScrollPane).
- */
+
 public class ComponenteAreaTexto extends ComponenteVisual {
 
     private String textoDefecto;

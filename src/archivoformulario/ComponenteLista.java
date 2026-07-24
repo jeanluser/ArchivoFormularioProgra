@@ -2,10 +2,7 @@ import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
 
-/**
- * Componente visual de tipo lista (JList). Los elementos se guardan como
- * un único texto separado por comas, por ejemplo: "Rojo,Verde,Azul".
- */
+
 public class ComponenteLista extends ComponenteVisual {
 
     private String items;

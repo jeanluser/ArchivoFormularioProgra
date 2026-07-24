@@ -3,10 +3,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Componente visual de tipo tabla (JTable). Las columnas se guardan como
- * un único texto separado por comas, por ejemplo: "Nombre,DNI,Telefono".
- */
+
 public class ComponenteTabla extends ComponenteVisual {
 
     private String columnas;

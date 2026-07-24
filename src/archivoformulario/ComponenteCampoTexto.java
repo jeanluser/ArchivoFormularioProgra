@@ -1,9 +1,7 @@
 import javax.swing.JComponent;
 import javax.swing.JTextField;
 
-/**
- * Componente visual de tipo campo de texto (JTextField).
- */
+
 public class ComponenteCampoTexto extends ComponenteVisual {
 
     private String textoDefecto;

@@ -1,15 +1,7 @@
 import java.io.*;
 
 
-/**
- todo lo relacionado con ficheros: guardar y cargar
-  el formulario diseñado, además de exportar el código generado o el
- reporte a un archivo de texto.
- 
- Formato del fichero .form:
- Primera linea:  FORM|nombre|ancho|alto
- Siguientes:     TIPO|nombre|x|y|ancho|alto|asociadoA|extra
- */
+
 public class ArchivoFormulario {
 
     private String nombreArchivo;

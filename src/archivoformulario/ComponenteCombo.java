@@ -1,10 +1,7 @@
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 
-/**
- * Componente visual de tipo combo (JComboBox). Los elementos se guardan como
- * un único texto separado por comas, por ejemplo: "Opcion1,Opcion2".
- */
+
 public class ComponenteCombo extends ComponenteVisual {
 
     private String items;
