@@ -203,6 +203,11 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
             return;
         }
         panelDiseno.agregarComponenteVisual(nuevo);
+
+        String variable = "comp" + contadorCodigo;
+        contadorCodigo++;
+        areaCodigo.append(nuevo.generarCodigoJava(variable));
+        areaCodigo.append("\n");
     }
 
     /**
